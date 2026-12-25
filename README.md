@@ -1,5 +1,7 @@
 # E-commerce Automation Framework
 
+[Read the English user guide](bagisto-automation-framework-user-guide/README.md) · [View the PDF](bagisto-automation-framework-user-guide/User-Guide.pdf)
+
 Explore Playwright tests, run selected cases and review results in a local dashboard. This repository includes the automation framework and test suites. The store application and database run separately.
 
 ![Dashboard showing a two-test pilot, execution times and recent results](docs/framework-roadmap/previews/phase-8-live.png)

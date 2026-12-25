@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bagisto Automation Framework - English user guide</title>
+<link href="guide.css" rel="stylesheet"><script src="guide.js" defer></script></head>
+<body><header><a href="#intro"><b>B</b> Automation Framework</a><span>User guide &nbsp; / &nbsp; English</span><button id="print">Print / PDF</button></header>
+<aside><label for="find">Find a topic or button</label><input id="find" type="search" placeholder="Search Start run…"><nav></nav><small id="feedback" role="status"></small></aside>
+<main><div class="eyebrow">BAGISTO 2.5 &nbsp; / &nbsp; PLAYWRIGHT &nbsp; / &nbsp; WINDOWS</div>
+<section id="intro"><h2>Bagisto Automation Framework</h2>
+<p>Use the dashboard to find Playwright tests, run selected cases on a test store and review the results. This guide follows one Admin sign-in test from selection to its final report.</p>
+<figure><a href="screenshots/overview.png"><img src="screenshots/overview.png" alt="One selected test passed. The dashboard found 998 tests in the catalog."></a><figcaption>One selected test passed. The dashboard found 998 tests in the catalog.</figcaption></figure>
+<h3>Where should I start?</h3>
+<a class="card" href="#setup"><strong>Open the dashboard →</strong>Browse tests without a store.</a>
+<a class="card" href="#select"><strong>Choose a test →</strong>Try the Admin sign-in example.</a>
+<a class="card" href="#help"><strong>Start run is disabled →</strong>Check your role, store and selection.</a>
+<h3>How a run works</h3>
+<p>At startup, Playwright lists the Admin and Shop tests. When you select tests and click <strong>Start run</strong>, the server checks your access and puts the run in a queue. A worker checks the store and the selected tests, then opens Chromium. The dashboard shows events as they arrive and saves the results.</p>
+<p>Admin and Shop use the same store. For example, a product created in Admin must be available on the right channel before a shopper can find it. Tests can change products, stock and orders. Use a test store that you can reset. Never run these tests on a production store.</p>
+</section><section id="setup"><h2>Install and open the dashboard</h2>
+<h3>Start with the standalone repository</h3>
+<p>Install Git and Node.js 24.12.0 with npm. Open Windows PowerShell in the folder where you want to keep the project. Run these commands one at a time.</p>
+<pre><code>git --version
+node -v
+npm -v
+git clone https://github.com/01avi/bagisto-automation-framework.git
+cd bagisto-automation-framework
+npm run setup
+npm start</code></pre>
+<p>Run <strong>npm run setup</strong> once to install the packages and Chromium. Next time, open PowerShell in the repository folder and run <strong>npm start</strong>. Wait for the terminal to show the test count and access codes.</p>
+<p class="tip">This opens the dashboard in browse mode. You can explore the tests without a store. To run a test, use an approved pilot or the command line.</p>
+<h3>If you have the full Bagisto project</h3>
+<p>Skip this section if you cloned the standalone repository above. In a full checkout that includes tools/qa-studio, open PowerShell in the project root. If you have not installed the test packages yet, run these commands first.</p>
+<pre><code>npm install --prefix packages/Webkul/Admin --ignore-scripts --no-package-lock --no-audit --no-fund
+npm install --prefix packages/Webkul/Shop --ignore-scripts --no-package-lock --no-audit --no-fund
+packages/Webkul/Shop/node_modules/.bin/playwright.cmd install chromium</code></pre>
+<p>Start the dashboard from that same folder.</p>
+<pre><code>node tools/qa-studio/start.mjs</code></pre>
+</section><section id="access"><h2>Sign in and choose a role</h2>
+<p>Open <a href="http://127.0.0.1:4178">http://127.0.0.1:4178</a> on the computer running the dashboard. Copy the code for your role from the private terminal. Paste it into <strong>Access code</strong> and click <strong>Sign in</strong>. Keep your store password separate.</p>
+<figure><a href="screenshots/sign-in.png"><img src="screenshots/sign-in.png" alt="The sign-in screen asks for a role code from the terminal."></a><figcaption>The sign-in screen asks for a role code from the terminal.</figcaption></figure>
+<div class="item"><strong>Viewer</strong><div>Browse tests, filter results and read reports.</div></div>
+<div class="item"><strong>Operator</strong><div>Check the store, start tests and stop runs started by the Operator role.</div></div>
+<div class="item"><strong>Maintainer</strong><div>Use the Operator controls, stop runs from either role, save defaults and release a hold after checking the store.</div></div>
+<div class="item"><strong>Sign out</strong><div>End your browser session. A running job continues until it finishes or someone stops it.</div></div>
+<p>Sessions last eight hours. Restarting the dashboard creates new codes. To change roles, sign out and sign in with the right code. Keep the terminal private and do not share screenshots of codes.</p>
+</section><section id="pilot"><h2>Connect the test store</h2>
+<p>Click <strong>Pilot 8011</strong> in the header or open <strong>Environments</strong>. The pilot is a separate local store with sample data. The dashboard only supports the approved Windows pilot on port 8011. The environment list stays locked even when the store is ready.</p>
+<figure><a href="screenshots/environment.png"><img src="screenshots/environment.png" alt="Check the last check time and look for Reachable."></a><figcaption>Check the last check time and look for Reachable.</figcaption></figure>
+<h3>Start the approved pilot</h3>
+<p>A fresh clone includes the tests and dashboard. Your team must supply the pilot launcher, store and database. If you have a regular local store, use the command line example below.</p>
+<p>1. Wait for active runs to finish. Stop the dashboard with Ctrl+C in its terminal.</p>
+<p>2. Check with the host owner that the store uses test accounts and isolated payments and email. Set BAGISTO_ADMIN_EMAIL and BAGISTO_ADMIN_PASSWORD in the private .env file at the project root. Never commit it.</p>
+<p>3. If the pilot is already running, skip the next commands. On a configured Windows host, check that PostgreSQL is ready on port 5433 and start the private launcher.</p>
+<pre><code>$pilot = Join-Path $env:LOCALAPPDATA 'BagistoQA/test-framework/quality6/local-quality.ps1'
+if (!(Test-Path $pilot)) { throw 'Host pilot launcher missing' }
+pg_isready -h 127.0.0.1 -p 5433
+if ($LASTEXITCODE) { throw 'Pilot database unavailable' }
+pwsh -NoProfile -File $pilot
+if ($LASTEXITCODE) { throw 'Pilot startup failed' }</code></pre>
+<p>4. In the standalone repository, run <strong>npm run pilot</strong>. In the full project, use the command below instead. Start only one dashboard.</p>
+<pre><code>node tools/qa-studio/start.mjs --pilot</code></pre>
+<p>5. Sign in as Operator. Open <strong>Environments</strong> and click <strong>Check connectivity</strong>. The server checks the local process and the store response. If you see <strong>Reachable</strong>, check for any warning about a hold before you start.</p>
+<p class="tip">Changing a URL cannot approve a store. Development and staging have no approved profiles. Keep the dashboard on your computer and off public networks.</p>
+</section><section id="overview"><h2>Read the dashboard</h2>
+<div class="item"><strong>New run</strong><div>Open Test explorer. This button does not start any tests.</div></div>
+<div class="item"><strong>Pilot 8011</strong><div>Open Environments. The light turns green when the store is ready and no hold is active.</div></div>
+<div class="item"><strong>Change theme</strong><div>Switch between light and dark mode. The browser saves your choice.</div></div>
+<div class="item"><strong>Navigation</strong><div>On small screens, use the menu button to show or hide the sidebar.</div></div>
+<div class="item"><strong>Discovered cases</strong><div>The example shows 462 Admin tests and 536 Shop tests. Shop includes an optional API test. Your count may change.</div></div>
+<div class="item"><strong>Latest pass rate</strong><div>Read the result for the latest run. A pass rate of 100% can mean that just one selected case passed.</div></div>
+<div class="item"><strong>Needs review</strong><div>Check flaky, skipped, unexpected and incomplete results. Failed cases have their own count.</div></div>
+<div class="item"><strong>Execution duration</strong><div>Click a bar to open a report. The chart shows up to 14 finished runs for the same test catalog.</div></div>
+<div class="item"><strong>View history</strong><div>Open the run list. Click a run ID to see the live terminal for an active run or the report for a finished run.</div></div>
+<div class="item"><strong>Latest module health</strong><div>See how each module in the latest run performed.</div></div>
+</section><section id="select"><h2>Select 1 to 100 tests</h2>
+<h3>Try one Admin sign-in test</h3>
+<p>1. Click <strong>New run</strong> or open <strong>Test explorer</strong>. Click <strong>Clear</strong> to remove any earlier selection.</p>
+<p>2. Choose Admin under Suite. Set Module and Tag to All. Paste this title into the search box.</p>
+<pre><code>should sign in with valid credentials and reach the dashboard</code></pre>
+<p>3. Expand Admin / auth and auth.spec.ts. Check the file and line number, then tick the box next to the test.</p>
+<p>4. Click <strong>Review 1 selected</strong> to open Execution center.</p>
+<figure><a href="screenshots/explorer.png"><img src="screenshots/explorer.png" alt="One matching test is selected. The Review button is at the top right."></a><figcaption>One matching test is selected. The Review button is at the top right.</figcaption></figure>
+<h3>Select a group of tests</h3>
+<div class="item"><strong>Search</strong><div>Type part of a title or file name. Combine Suite, Module and Tag filters. Choose @smoke to find smoke tests.</div></div>
+<div class="item"><strong>Toggle results</strong><div>Select all visible matches. If all are already selected, click again to remove them. The button works only when there are 1 to 100 matches.</div></div>
+<div class="item"><strong>Clear</strong><div>Remove all selected cases, including those hidden by filters. Reset the search and filters separately.</div></div>
+<div class="item"><strong>Review selected</strong><div>Check the total across all filters. Changing a filter keeps the tests you already selected.</div></div>
+<p>For example, select 40 cases, change the filter and add 60 different cases. Look for <strong>100 selected</strong>. If the total is higher, untick extra cases. For more than 100 tests, split them into separate runs.</p>
+</section><section id="run"><h2>Configure and start a run</h2>
+<figure><a href="screenshots/execution.png"><img src="screenshots/execution.png" alt="Check the selected case on the right and the run options on the left."></a><figcaption>Check the selected case on the right and the run options on the left.</figcaption></figure>
+<div class="item"><strong>Edit</strong><div>Return to Test explorer to change your selection.</div></div>
+<div class="item"><strong>Environment, Browser and Workers</strong><div>The dashboard uses Local pilot 8011, Chromium and one worker. These settings are fixed.</div></div>
+<div class="item"><strong>Display</strong><div>Headless runs in the background. Headed opens a browser on the host computer.</div></div>
+<div class="item"><strong>Retries</strong><div>Choose 0, 1 or 2 extra attempts. Start with 0 so you can see the first result.</div></div>
+<div class="item"><strong>Case timeout</strong><div>Allow 30, 60, 120 or 240 seconds for each test.</div></div>
+<div class="item"><strong>Private evidence</strong><div>Keep local files for 1, 3 or 7 days. Only people with access to the host can open them.</div></div>
+<div class="item"><strong>Start run</strong><div>Submit the selected tests. For more than 10 cases, review the confirmation and accept or cancel. Smaller selections start without a prompt.</div></div>
+<p>The queue can hold four active or waiting jobs in total. The worker runs one job at a time. Live terminal opens when the server accepts your request.</p>
+<p class="tip">Check the store before repeating any test that creates orders or changes stock. A retry can repeat those actions.</p>
+</section><section id="live"><h2>Watch or stop a run</h2>
+<figure><a href="screenshots/live.png"><img src="screenshots/live.png" alt="The worker checks the selected tests before it starts Chromium."></a><figcaption>The worker checks the selected tests before it starts Chromium.</figcaption></figure>
+<div class="item"><strong>Latest or Run</strong><div>Follow the newest job or choose a specific run ID from the list.</div></div>
+<div class="item"><strong>Live, Report and Investigation</strong><div>Switch between the event log, results and failure details for the same run.</div></div>
+<div class="item"><strong>Filter events</strong><div>Type a word such as passed or auth to find matching messages. Clear the box to see all events.</div></div>
+<div class="item"><strong>Stop run</strong><div>Confirm to cancel a waiting job or ask the active worker to stop. The store may need a check before the next run.</div></div>
+<p><strong>Queued</strong> means the job is waiting. <strong>Starting</strong> means the worker is checking the store and test list. <strong>Running</strong> means the worker has started execution. If you lose the connection, open the same run in Execution history before submitting another job.</p>
+<figure><a href="screenshots/terminal.png"><img src="screenshots/terminal.png" alt="The final events show that attempt 1 passed and the job finished."></a><figcaption>The final events show that attempt 1 passed and the job finished.</figcaption></figure>
+<p class="tip">Stopping a run does not undo changes to the store. Follow the recovery steps below if you see a hold.</p>
+</section><section id="report"><h2>Read a test report</h2>
+<figure><a href="screenshots/report.png"><img src="screenshots/report.png" alt="The selected sign-in test passed on its first attempt."></a><figcaption>The selected sign-in test passed on its first attempt.</figcaption></figure>
+<p>Open <strong>Cases and attempts</strong>. Check the title, source file, line, expected result, actual result and duration. The full job also includes setup and checks, so it can take longer than the test itself.</p>
+<div class="item"><strong>Passed and flaky</strong><div>A case that passes on retry counts as both passed and flaky. Count it only once.</div></div>
+<div class="item"><strong>Failed</strong><div>The last attempt timed out or failed when it should have passed. Open Investigation.</div></div>
+<div class="item"><strong>Expected and unexpected</strong><div>A known failure that fails as planned is expected. If it passes instead, the result is unexpected.</div></div>
+<div class="item"><strong>Skipped and incomplete</strong><div>A skipped test did not run. A missing or interrupted attempt can leave a case incomplete.</div></div>
+<div class="item"><strong>Pass rate</strong><div>Divide passed cases by passed plus failed cases. For example, 8 passed, 2 failed and 1 skipped gives 80%. With no passed or failed cases, the rate is N/A.</div></div>
+<p>Local reports show structured results. Private CI reports stay in GitHub Actions. Allure is disabled.</p>
+</section><section id="failure"><h2>Investigate and rerun failures</h2>
+<figure><a href="screenshots/failure.png"><img src="screenshots/failure.png" alt="An earlier run of the sign-in test failed. The successful report above is from a different run."></a><figcaption>An earlier run of the sign-in test failed. The successful report above is from a different run.</figcaption></figure>
+<p>1. Open the failed run and click <strong>Investigation</strong>. Read the failure category, file, line and expected and actual results. An earlier failed attempt can still appear after a retry passes.</p>
+<p>2. Check the screenshot, video and trace labels. <strong>Private</strong> means you need access to the host. <strong>Absent</strong> means the runner did not record it. <strong>Expired</strong> means the storage period ended. <strong>Unavailable</strong> means the file cannot be accessed.</p>
+<p>3. If you have permission, find the run ID under %USERPROFILE%\.bagisto-qa-studio\evidence on the host. Keep raw traces, cookies and credentials private.</p>
+<p>4. Check the store before repeating an action. <strong>Rerun failed</strong> loads the cases whose last attempt failed and restores the previous options. Review the list and click <strong>Start run</strong>.</p>
+<p>5. Use <strong>Parent run</strong> to open the original report. If the test catalog changed, make a new selection in Test explorer.</p>
+<p>A blocked or cancelled job may have no failed assertion. Check the last event in Live terminal.</p>
+</section><section id="insights"><h2>Compare coverage and history</h2>
+<figure><a href="screenshots/coverage.png"><img src="screenshots/coverage.png" alt="Each cell shows the number of tests in a module. Click a module to explore its tests."></a><figcaption>Each cell shows the number of tests in a module. Click a module to explore its tests.</figcaption></figure>
+<p>Clicking a module opens Test explorer with that module selected. It clears the earlier search, suite and tag filters. Smoke and Contract tags can overlap with Admin and Shop. Adding all columns will count some tests twice.</p>
+<p>The map shows which tests exist. It cannot tell you how much application code they exercise. The proposed customer journeys still need review. Requirements and source coverage show N/A because the required data is missing.</p>
+<figure><a href="screenshots/history.png"><img src="screenshots/history.png" alt="Compare the run ID, result, selected cases, pass rate and duration."></a><figcaption>Compare the run ID, result, selected cases, pass rate and duration.</figcaption></figure>
+<p>Use <strong>Filter history</strong> to search by run ID, revision, status, module, suite, tag or browser. Open a run ID to see its details. The GitHub Actions section shows results imported by a team member. Local runs appear separately.</p>
+</section><section id="settings"><h2>Change the defaults</h2>
+<figure><a href="screenshots/settings.png"><img src="screenshots/settings.png" alt="Maintainers can save defaults and check recent activity."></a><figcaption>Maintainers can save defaults and check recent activity.</figcaption></figure>
+<p>Open <strong>Framework settings</strong>. Choose the display, retries, timeout and evidence period, then click <strong>Save defaults</strong>. Only a Maintainer can save changes. Check the options in Execution center before your next run. A running job keeps its original settings.</p>
+<p>The initial defaults are Headless, one worker, zero retries, 240 seconds per case and seven days of evidence. Local run history lasts 180 days. Notifications are disabled. Recent activity shows who took an action by role and when.</p>
+</section><section id="cli"><h2>Run a test from PowerShell</h2>
+<h3>Use a regular local test store</h3>
+<p>This standalone example uses a separate Bagisto 2.5 test store with sample data, the default admin path and port 8000. Check that the address belongs to your disposable store. Do not use the same store for a dashboard run at the same time.</p>
+<p>Open a new PowerShell window in the repository root. Run this example and enter your test admin email and password when prompted.</p>
+<pre><code>$env:E2E_PROFILE = 'local'
+$env:E2E_STORE = 'seeded'
+$env:APP_URL = 'http://127.0.0.1:8000'
+$env:BASE_URL = $env:APP_URL
+$account = Get-Credential -Message 'Test admin email and password'
+if (!$account) { throw 'Cancelled' }
+try {
+    $env:BAGISTO_ADMIN_EMAIL = $account.UserName
+    $env:BAGISTO_ADMIN_PASSWORD = $account.GetNetworkCredential().Password
+    npm --prefix packages/Webkul/Admin run test:e2e:headed -- auth.spec.ts --grep "should sign in with valid credentials and reach the dashboard"
+} finally {
+    Remove-Item Env:BAGISTO_ADMIN_EMAIL, Env:BAGISTO_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Variable account
+}</code></pre>
+<p>To open the latest Admin report, run the command below. Command line runs have their own reports and do not appear in the dashboard history.</p>
+<pre><code>npm --prefix packages/Webkul/Admin run test:e2e:report</code></pre>
+<h3>Where the code lives</h3>
+<div class="item"><strong>packages/Webkul/Admin/tests/e2e-pw</strong><div>Admin tests cover sign-in, roles, products and sales. The matching Shop folder includes search, cart and checkout. Installer tests need a separate blank store.</div></div>
+<div class="item"><strong>tests/e2e-pw</strong><div>Shared settings, test data and reporting. Fixtures prepare the test. Page objects collect common actions such as signing in.</div></div>
+<div class="item"><strong>tools/qa-studio/web</strong><div>The Vue dashboard sends your selected tests and options to the server.</div></div>
+<div class="item"><strong>tools/qa-studio/server</strong><div>Node.js checks permissions and options. SQLite stores job history and activity.</div></div>
+<div class="item"><strong>tools/qa-studio/worker</strong><div>The worker runs Playwright. The reporter sends events to the server, which streams updates to the dashboard.</div></div>
+<p>To check the standalone framework without a store, stop the dashboard and run <strong>npm test</strong>, then <strong>npm run test:dashboard</strong>. The optional REST and GraphQL test needs a compatible extension and a private key. Some import tests also need access to test storage.</p>
+</section><section id="help"><h2>Why is Start run disabled?</h2>
+<div class="item"><strong>Environment is grey</strong><div>Local pilot 8011 is already selected. Open Pilot 8011 to check its status.</div></div>
+<div class="item"><strong>Viewer access</strong><div>Sign out and use the Operator or Maintainer code from the current terminal.</div></div>
+<div class="item"><strong>Unavailable</strong><div>Start the approved pilot and use Check connectivity. The dashboard uses port 4178, the test store uses 8011 and its database uses 5433.</div></div>
+<div class="item"><strong>No tests or too many tests</strong><div>Click Clear, select one case and click Review 1 selected. Wait for any request to finish. The maximum is 100 cases.</div></div>
+<div class="item"><strong>Queue unavailable</strong><div>Open Execution history. If all four slots are full, wait for a job to finish.</div></div>
+<div class="item"><strong>Store quarantined</strong><div>Check the interrupted run and follow the steps below.</div></div>
+<div class="item"><strong>Browser missing or port busy</strong><div>Run npm run setup in the standalone repository if Chromium is missing. If port 4178 is busy, check for an existing dashboard before starting another one.</div></div>
+<div class="item"><strong>Invalid access code</strong><div>Use the code from the current terminal. After repeated attempts, wait a minute and try again.</div></div>
+<h3>Release a hold safely</h3>
+<p>1. Check the interrupted run ID and affected module. Make sure no worker is still changing the store.</p>
+<p>2. Ask the host owner to check products, carts, orders, stock and customer changes. Restore the test store to a clean state using the approved backup or sample data.</p>
+<p>3. Sign in as Maintainer. Open <strong>Environments</strong>, click <strong>Check connectivity</strong> and verify the correct store is reachable.</p>
+<p>4. Only after these checks, click <strong>Confirm inspected and reset</strong> and accept the prompt. The button appears when a hold is active. Try one safe test first.</p>
+<p class="tip">This button releases the hold. It does not reset the database. If you are unsure, leave the hold in place.</p>
+<h3>Shut down</h3>
+<p>Wait for jobs to finish. Sign out and press Ctrl+C in the dashboard terminal. If you started the private launcher yourself, run the following command in the same PowerShell window where you set $pilot. Leave shared database services running.</p>
+<pre><code>pwsh -NoProfile -File $pilot stop</code></pre>
+</section><footer><a href="#intro">↑ Back to top</a> · <a href="https://github.com/01avi/bagisto-automation-framework">Framework on GitHub</a></footer></main>
+<dialog aria-label="Screenshot preview"><div><button id="zoom">Actual size</button><button id="close">Close ×</button></div><article><img alt=""></article></dialog></body></html>
