@@ -1,0 +1,12 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "paths": {
+            "vue": [
+                "../../../packages/Webkul/Shop/node_modules/vue/dist/vue.d.ts"
+            ]
+        },
+        "noImplicitAny": true
+    },
+    "include": ["src/**/*.ts", "src/**/*.vue", "../contracts/*.ts"]
+}

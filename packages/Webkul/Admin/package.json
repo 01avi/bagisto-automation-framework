@@ -1,0 +1,27 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:browsers": "playwright install --with-deps chromium",
+    "test:e2e": "playwright test --config=tests/e2e-pw/playwright.config.ts",
+    "test:e2e:headed": "playwright test --config=tests/e2e-pw/playwright.config.ts --headed",
+    "test:e2e:ui": "playwright test --config=tests/e2e-pw/playwright.config.ts --ui",
+    "test:e2e:debug": "playwright test --config=tests/e2e-pw/playwright.config.ts --debug",
+    "test:e2e:report": "node ../../../tests/e2e-pw/config/show-report.mjs",
+    "format:foundation": "prettier --check ../../../tests/e2e-pw/config ../../../tests/e2e-pw/core ../../../tests/e2e-pw/foundation.test.ts ../../../tests/e2e-pw/helpers/env.ts ../../../tests/e2e-pw/tsconfig.base.json tests/e2e-pw/playwright.config.ts tests/e2e-pw/tsconfig.json",
+    "test:foundation": "node --experimental-strip-types --test ../../../tests/e2e-pw/foundation.test.ts",
+    "typecheck": "tsc --noEmit --project tests/e2e-pw/tsconfig.json",
+    "format": "prettier --ignore-path tests/e2e-pw/.prettierignore --write tests/e2e-pw",
+    "format:check": "prettier --ignore-path tests/e2e-pw/.prettierignore --check tests/e2e-pw",
+    "test:core": "node --experimental-strip-types --test ../../../tests/e2e-pw/core.test.ts",
+    "format:core": "prettier --check ../../../tests/e2e-pw/auth ../../../tests/e2e-pw/clients ../../../tests/e2e-pw/components ../../../tests/e2e-pw/factories ../../../tests/e2e-pw/fixtures ../../../tests/e2e-pw/core.test.ts tests/e2e-pw/setup.ts tests/e2e-pw/utils/paths.ts tests/e2e-pw/pages/BasePage.ts tests/e2e-pw/pilots tests/e2e-pw/pilot.config.ts",
+    "test:pilot": "playwright test --config=tests/e2e-pw/pilot.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.59.1",
+    "@types/node": "22.19.15",
+    "dotenv": "16.6.1",
+    "prettier": "3.8.2",
+    "typescript": "5.9.3"
+  }
+}

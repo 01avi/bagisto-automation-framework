@@ -1,0 +1,21 @@
+{
+    "compilerOptions": {
+        "target": "ESNext",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "noUnusedLocals": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "erasableSyntaxOnly": true,
+        "skipLibCheck": true,
+        "typeRoots": ["../../packages/Webkul/Shop/node_modules/@types"],
+        "types": ["node"],
+        "paths": {
+            "@reporter": [
+                "../../packages/Webkul/Shop/node_modules/@playwright/test/reporter.d.ts"
+            ]
+        }
+    },
+    "include": ["contracts/*.ts", "worker/*.ts", "server/*.ts", "tests/*.ts"]
+}

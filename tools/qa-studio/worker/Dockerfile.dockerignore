@@ -1,0 +1,15 @@
+**
+!tests/e2e-pw/**/*.ts
+!packages/Webkul/Admin/tests/e2e-pw/**/*.ts
+!packages/Webkul/Shop/tests/e2e-pw/**/*.ts
+!packages/Webkul/Installer/tests/e2e-pw/**/*.ts
+!packages/Webkul/*/tests/e2e-pw/tsconfig.json
+!tests/e2e-pw/tsconfig.base.json
+!packages/Webkul/*/tests/e2e-pw/data/**
+**/node_modules/**
+**/test-results/**
+**/playwright-report/**
+**/.state/**
+**/.env*
+**/*.pem
+**/*.key

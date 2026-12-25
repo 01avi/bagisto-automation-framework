@@ -1,0 +1,13 @@
+import { defineConfig, devices } from "@playwright/test";
+import { suiteDefaults } from "../../../../../tests/e2e-pw/config/defaults.ts";
+import { env } from "./utils/env";
+
+export default defineConfig({
+    ...suiteDefaults("Installer", env),
+    projects: [
+        {
+            name: "chromium",
+            use: { ...devices["Desktop Chrome"] },
+        },
+    ],
+});

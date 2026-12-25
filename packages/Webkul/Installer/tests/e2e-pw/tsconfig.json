@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+            "@pages/*": ["pages/*"],
+            "@utils/*": ["utils/*"],
+            "@data/*": ["data/*"],
+            "@shared/*": ["../../../../../tests/e2e-pw/helpers/*"]
+        }
+    },
+    "include": [
+        "**/*.ts",
+        "../../../../../tests/e2e-pw/config/*.ts",
+        "../../../../../tests/e2e-pw/core/*.ts",
+        "../../../../../tests/e2e-pw/foundation.test.ts"
+    ],
+    "exclude": ["node_modules", "playwright-report", "test-results", ".state"],
+    "extends": "../../../../../tests/e2e-pw/tsconfig.base.json"
+}
